@@ -1,15 +1,37 @@
 # Flip 7 Scorekeeper
 
-Mobile-first scorekeeper for the physical Flip 7 card game. This is a backup of the complete source of the live version 4 (December 28, 2026 NZDT).
+A mobile scorekeeper for the physical Flip 7 card game. Each player is a coloured lane, and the right edge of the screen is 200 points.
 
-## Run locally
+<p>
+  <img src="screenshots/start.png" width="240" alt="Start screen with three coloured player rows">
+  <img src="screenshots/game.png" width="240" alt="Round 4, five players as coloured lanes filling towards 200">
+  <img src="screenshots/score.png" width="240" alt="Scoring a hand: 12, 9 and 3 with times two and plus four makes 52">
+</p>
 
-No dependencies or build step are required. Open `dist/index.html` in a web browser, or serve the `dist/` directory with any static web server:
+## What it does
+
+- Tap the cards you finished the round with. It applies ×2 first, then the bonuses, then 15 for a Flip 7.
+- Or type a score in, or mark a bust.
+- 2 to 20 players. Add, remove or rename people between rounds.
+- Fix any old score from History, or undo the last round.
+- A chart and stats for every player at the end.
+
+Scores are saved in your browser, so they stay on that phone and don't sync anywhere.
+
+## Run it locally
+
+There's nothing to install or build. Open `dist/index.html`, or serve the folder:
 
 ```sh
 python3 -m http.server 8000 --directory dist
 ```
 
-Then open http://localhost:8000. The application includes score entry, editable rosters, progress bars, points sorting, game history, end-game charts and stats, and victory confetti and synthesized sound effects. Game state is stored locally in the browser.
+Then go to http://localhost:8000.
 
-`.openai/hosting.json` preserves the original ChatGPT Sites deployment configuration. This repository is a source backup, not a change to the live site.
+`.openai/hosting.json` is the config for the original ChatGPT Sites version.
+
+## Licence
+
+MIT. The fonts, Bagel Fat One and Gabarito, are under the SIL Open Font License, included in `dist/fonts`.
+
+This is an unofficial fan project and isn't connected to the makers of Flip 7.
