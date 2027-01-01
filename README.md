@@ -20,6 +20,17 @@ A mobile scorekeeper for the physical Flip 7 card game. Each player is a coloure
 
 Scores are saved in your browser, so they stay on that phone and don't sync anywhere.
 
+## Install it as an app
+
+Open the site and tap **Install app** on the start screen.
+
+- **Chrome, Edge, Samsung Internet:** you get the browser's own install prompt.
+- **iPhone and iPad:** Share, then Add to Home Screen.
+- **Safari on a Mac:** File, then Add to Dock (macOS Sonoma or newer).
+- **Firefox on Android:** the browser menu, then Install or Add to Home screen.
+
+After the first visit it opens without a connection, and it updates itself when you're online.
+
 ## Run it locally
 
 There's nothing to install or build. Open `dist/index.html`, or serve the folder:
