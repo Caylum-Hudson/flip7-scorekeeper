@@ -1,5 +1,7 @@
 # Flip 7 Scorekeeper
 
+**[Open the scorekeeper](https://caylum-hudson.github.io/flip7-scorekeeper/)**
+
 A mobile scorekeeper for the physical Flip 7 card game. Each player is a coloured lane, and the right edge of the screen is 200 points.
 
 <p>
