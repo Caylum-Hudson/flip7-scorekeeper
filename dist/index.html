@@ -90,6 +90,7 @@ button[disabled]{cursor:default}
 .seat button[disabled]{visibility:hidden}
 .under{padding:6px var(--gutter) 24px;display:flex;justify-content:space-between;align-items:center;gap:16px}
 .small{font-size:.9375rem;color:var(--ink-2);line-height:1.4}
+.about a{color:inherit}
 .about{padding:0 var(--gutter) 20px;margin-top:auto}
 
 /* Sheets */
@@ -295,7 +296,7 @@ function startSetup(){setupNames=state?activeIndices(state).map(i=>state.players
 const seatRow=(name,i,color,canRemove)=>'<div class="seat" style="'+(color===null?'':'--player-accent:'+color)+'"><input aria-label="Player '+(i+1)+' name" placeholder="Player '+(i+1)+'" maxlength="40" value="'+escapeHTML(name)+'" autocomplete="off" enterkeyhint="next"><button type="button" aria-label="Remove player '+(i+1)+'" '+(canRemove?'':'disabled')+'>×</button></div>';
 function renderSetup(){
  const app=$('app');app.className='';
- app.innerHTML='<section class="start"><div class="marque" role="img" aria-label="Flip 7">'+[...'FLIP7'].map((c,i)=>'<span aria-hidden="true" style="--i:'+i+';--c:'+PLAYER_PALETTE[i]+'">'+c+'</span>').join('')+'</div><h1>Who’s playing?</h1><p>Add everyone in seating order. Tap the cards you end each round with and the scores add themselves. First to '+TARGET+' wins.</p></section><div id="nameRows"></div><div class="under"><button type="button" class="plain" id="addPlayer">Add a player</button>'+(state?'<button type="button" class="plain" id="cancelSetup">Back to game</button>':'')+'<button type="button" class="plain" id="installApp" hidden>Install app</button></div><p class="about small">An unofficial scorekeeper for the Flip 7 card game. Scores are saved in this browser.</p>';
+ app.innerHTML='<section class="start"><div class="marque" role="img" aria-label="Flip 7">'+[...'FLIP7'].map((c,i)=>'<span aria-hidden="true" style="--i:'+i+';--c:'+PLAYER_PALETTE[i]+'">'+c+'</span>').join('')+'</div><h1>Who’s playing?</h1><p>Add everyone in seating order. Tap the cards you end each round with and the scores add themselves. First to '+TARGET+' wins.</p></section><div id="nameRows"></div><div class="under"><button type="button" class="plain" id="addPlayer">Add a player</button>'+(state?'<button type="button" class="plain" id="cancelSetup">Back to game</button>':'')+'<button type="button" class="plain" id="installApp" hidden>Install app</button></div><p class="about small">An unofficial scorekeeper for the Flip 7 card game. Scores are saved in this browser. Winner fanfare by <a href="https://freesound.org/people/LittleRobotSoundFactory/sounds/270404/">LittleRobotSoundFactory</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</p>';
  $('footerInner').innerHTML='<button type="button" class="solid" id="startGame">Start game</button>';
  $('installApp').hidden=isInstalled();$('installApp').onclick=installApp;
  renderNames();$('addPlayer').onclick=()=>{if(setupNames.length<20){setupNames.push('');renderNames();$('nameRows').lastElementChild.querySelector('input').focus();}};
@@ -473,58 +474,22 @@ function stopVictorySound(){
   celebrationSources.forEach(src=>{try{src.stop();}catch{}});celebrationSources=[];
   try{celebrationGain?.disconnect();}catch{}celebrationGain=null;
 }
-// "Shave and a haircut, two bits": seven notes for Flip 7, on a plucked string.
-// Each string is a burst of noise looped through a short delay that loses a
-// little brightness every pass, which is how a real plucked string behaves.
-function renderWinnerSound(sr){
-  const out=new Float32Array(Math.ceil(sr*3.9));
-  let seed=7;const noise=()=>{seed=(seed*16807)%2147483647;return seed/1073741823.5-1;};
-  function pluck(at,midi,level,ring=1.4){
-    const freq=440*2**((midi-69)/12),delay=sr/freq-.5,len=Math.floor(delay-.1),frac=delay-len,tune=(1-frac)/(1+frac);
-    const line=new Float32Array(len),loss=10**(-3/(freq*ring)),start=Math.round(at*sr),count=Math.min(out.length-start,Math.round(sr*ring*1.3));
-    let soft=0;for(let i=0;i<len;i++){soft+=.45*(noise()-soft);line[i]=soft;}
-    const raw=line.slice(),pick=Math.round(len*.22);let mean=0;
-    for(let i=0;i<len;i++){line[i]=raw[i]-.8*raw[(i+len-pick)%len];mean+=line[i]/len;}
-    for(let i=0;i<len;i++)line[i]-=mean;
-    let pos=0,last=0,apIn=0,apOut=0;
-    for(let i=0;i<count;i++){
-      const x=line[pos],avg=loss*(.5*x+.5*last);last=x;
-      apOut=tune*(avg-apOut)+apIn;apIn=avg;line[pos]=apOut;pos=(pos+1)%len;
-      out[start+i]+=x*level*Math.min(1,i/40)*Math.min(1,(count-i)/2000);
-    }
-  }
-  function knock(at,level){
-    const start=Math.round(at*sr);let soft=0;
-    for(let i=0;i<sr*.25&&start+i<out.length;i++){const t=i/sr;soft+=.25*(noise()-soft);out[start+i]+=level*(Math.sin(2*Math.PI*128*t)*Math.exp(-t*34)+.6*Math.sin(2*Math.PI*311*t)*Math.exp(-t*55)+.35*Math.sin(2*Math.PI*640*t)*Math.exp(-t*90)+.8*soft*Math.exp(-t*220));}
-  }
-  const strum=(at,notes,level,ring)=>notes.forEach((n,i)=>pluck(at+i*.017,n,level*(.8+.07*i),ring));
-  // Slightly uneven timing and weight, like a hand playing it.
-  const tune=[[.02,72,.95],[.345,67,.7],[.498,67,.62],[.665,69,.9],[.99,67,.8]],two=1.6,bits=1.93;
-  for(const [t,n,v] of tune)pluck(t,n,v,.9);
-  strum(two,[67,62,65,71],.6,.45);strum(bits,[67,60,64,72],.75,2);knock(bits,.25);
-  // Wooden body: two gentle resonances, then a few short room reflections.
-  for(const [f,q,g] of [[260,2.5,.5],[520,3,.3]]){
-    const w=2*Math.PI*f/sr,a=Math.sin(w)/(2*q),c=Math.cos(w);let x1=0,x2=0,y1=0,y2=0;
-    for(let i=0;i<out.length;i++){const x=out[i],y=(a*x-a*x2+2*c*y1-(1-a)*y2)/(1+a);x2=x1;x1=x;y2=y1;y1=y;out[i]=x+g*y;}
-  }
-  const dry=out.slice();for(const [ms,g] of [[11,.16],[19,.12],[31,.09],[47,.06]]){const d=Math.round(sr*ms/1000);for(let i=d;i<out.length;i++)out[i]+=dry[i-d]*g;}
-  let peak=0;for(const x of out)peak=Math.max(peak,Math.abs(x));
-  for(let i=0;i<out.length;i++)out[i]*=.85/peak*Math.min(1,(out.length-i)/(sr*.3));
-  return out;
-}
+// Fetched up front so it starts the moment someone wins.
+const winnerSound=fetch('winner.mp3').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
+let winnerBuffer=null;
 function playVictorySound(serial){
   if(sfxMuted)return;
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
   try{
     const ctx=celebrationAudio||(celebrationAudio=new AC());
     // Resume directly from the winning tap to satisfy phone autoplay requirements.
-    Promise.resolve(ctx.resume()).then(()=>{
+    Promise.resolve(ctx.resume()).then(async()=>{
+      const data=await winnerSound;if(!data)return;
+      winnerBuffer=winnerBuffer||await ctx.decodeAudioData(data);
       if(sfxMuted||serial!==celebrationSerial||!$('celebrationDialog').open)return;
       stopVictorySound();
-      const samples=renderWinnerSound(ctx.sampleRate),buffer=ctx.createBuffer(1,samples.length,ctx.sampleRate);
-      buffer.getChannelData(0).set(samples);
-      const source=ctx.createBufferSource();celebrationGain=ctx.createGain();celebrationGain.gain.value=.7;
-      source.buffer=buffer;source.connect(celebrationGain);celebrationGain.connect(ctx.destination);
+      const source=ctx.createBufferSource();celebrationGain=ctx.createGain();celebrationGain.gain.value=.8;
+      source.buffer=winnerBuffer;source.connect(celebrationGain);celebrationGain.connect(ctx.destination);
       source.start();celebrationSources.push(source);
     }).catch(()=>{});
   }catch{}

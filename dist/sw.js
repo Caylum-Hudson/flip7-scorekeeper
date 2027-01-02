@@ -1,7 +1,7 @@
 // Lets the scorekeeper open with no signal.
 // Online, it always fetches the newest version first and keeps a copy.
 const CACHE = 'flip7-scorekeeper';
-const FILES = ['./', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-192.png',
+const FILES = ['./', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-192.png', 'winner.mp3',
   'fonts/bagel-fat-one-latin.woff2', 'fonts/bagel-fat-one-latin-ext.woff2',
   'fonts/gabarito-latin.woff2', 'fonts/gabarito-latin-ext.woff2'];
 

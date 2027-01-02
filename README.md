@@ -39,12 +39,14 @@ There's nothing to install or build. Open `dist/index.html`, or serve the folder
 python3 -m http.server 8000 --directory dist
 ```
 
-Then go to http://localhost:8000.
+Then go to http://localhost:8000. The winner sound and offline mode only work when it's served.
 
 `.openai/hosting.json` is the config for the original ChatGPT Sites version.
 
 ## Licence
 
 MIT. The fonts, Bagel Fat One and Gabarito, are under the SIL Open Font License, included in `dist/fonts`.
+
+The winner sound is [Jingle_Achievement_00](https://freesound.org/people/LittleRobotSoundFactory/sounds/270404/) by LittleRobotSoundFactory, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 This is an unofficial fan project and isn't connected to the makers of Flip 7.
